@@ -1,0 +1,1622 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>30 days of us</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,400&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #f6efe9;
+      --surface: #fffdf9;
+      --surface-alt: #f3eae2;
+      --ink: #2c211f;
+      --muted: #6f5c57;
+      --accent: #c75b6a;
+      --pine: #2d5a43;
+      --line: #e2d3c6;
+      --radius-card: 14px;
+      --radius-ctrl: 8px;
+      --elevated: 0 10px 24px rgba(44, 33, 31, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg);
+      color: var(--ink);
+      line-height: 1.7;
+      min-height: 100vh;
+      min-height: 100dvh;
+      overflow-x: hidden;
+    }
+
+    /* Layar Kunci Passcode */
+    .lock-screen {
+      min-height: 100vh;
+      min-height: 100dvh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem 1.25rem;
+      background: linear-gradient(165deg, #2d1f22 0%, #1c1416 100%);
+      color: #fff;
+      user-select: none;
+    }
+
+    .ios-lock-wrap {
+      width: 100%;
+      max-width: 320px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+    }
+
+    .ios-title {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 2.25rem;
+      font-weight: 600;
+      margin-bottom: 0.2rem;
+    }
+
+    .ios-subtitle {
+      font-size: 0.92rem;
+      color: rgba(255, 255, 255, 0.78);
+      margin-bottom: 1.35rem;
+    }
+
+    .pin-dots {
+      display: flex;
+      gap: 1.1rem;
+      margin-bottom: 0.65rem;
+    }
+
+    .pin-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(255, 255, 255, 0.85);
+      background: transparent;
+      transition: background-color 0.14s ease, transform 0.14s ease;
+    }
+
+    .pin-dot.filled {
+      background: #fff;
+      transform: scale(1.08);
+    }
+
+    .pin-dots.shake {
+      animation: pinShake 0.38s ease;
+    }
+
+    @keyframes pinShake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-8px); }
+      75% { transform: translateX(8px); }
+    }
+
+    .error-msg {
+      font-size: 0.82rem;
+      color: #f4a4b0;
+      min-height: 1.2rem;
+      margin-bottom: 1rem;
+    }
+
+    .keypad {
+      display: grid;
+      grid-template-columns: repeat(3, 76px);
+      gap: 0.95rem 1.3rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .key-btn {
+      width: 76px;
+      height: 76px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: rgba(255, 255, 255, 0.08);
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .key-btn:active,
+    .key-btn.pressed {
+      background: rgba(255, 255, 255, 0.28);
+    }
+
+    .key-num {
+      font-size: 1.85rem;
+      font-weight: 400;
+      line-height: 1;
+    }
+
+    .key-letters {
+      font-size: 0.56rem;
+      letter-spacing: 0.16em;
+      margin-top: 3px;
+      opacity: 0.78;
+      min-height: 0.7rem;
+    }
+
+    .key-empty {
+      width: 76px;
+      height: 76px;
+    }
+
+    .keypad-footer {
+      width: 100%;
+      max-width: 266px;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .footer-action {
+      background: none;
+      border: none;
+      color: rgba(255, 255, 255, 0.88);
+      font-size: 0.9rem;
+      font-family: inherit;
+      cursor: pointer;
+      padding: 0.35rem 0.5rem;
+    }
+
+    /* Aplikasi Utama */
+    .scrapbook-app {
+      display: none;
+      padding: 2.25rem 1.15rem 5rem;
+    }
+
+    .scrapbook-app.unlocked {
+      display: block;
+    }
+
+    .container {
+      max-width: 860px;
+      margin: 0 auto;
+    }
+
+    .masthead {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 1rem;
+      padding-bottom: 1.15rem;
+      border-bottom: 1px solid var(--line);
+      margin-bottom: 1.1rem;
+      flex-wrap: wrap;
+    }
+
+    .main-heading {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: clamp(2.2rem, 6vw, 3.5rem);
+      font-weight: 700;
+      line-height: 1.02;
+    }
+
+    .masthead-meta {
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+
+    /* Audio Strip */
+    .music-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: 0.75rem 0;
+      border-bottom: 1px solid var(--line);
+      margin-bottom: 1.35rem;
+      flex-wrap: wrap;
+    }
+
+    .song-title {
+      font-size: 0.92rem;
+      font-weight: 600;
+    }
+
+    .song-sub {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    /* Viewport Geser */
+    .book-viewport {
+      overflow: hidden;
+      touch-action: pan-y;
+    }
+
+    .book-track {
+      display: flex;
+      width: 700%;
+      transform: translateX(0%);
+      transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .book-page {
+      width: calc(100% / 7);
+      flex-shrink: 0;
+      padding-bottom: 1rem;
+    }
+
+    .surface {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-card);
+      padding: 2rem 1.75rem;
+    }
+
+    .page-kicker {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 0.5rem;
+    }
+
+    .section-title {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 2.05rem;
+      font-weight: 600;
+      line-height: 1.15;
+      margin-bottom: 0.85rem;
+    }
+
+    .letter-body {
+      font-size: 1.02rem;
+      white-space: pre-line;
+      max-width: 62ch;
+    }
+
+    .letter-sign {
+      margin-top: 1.35rem;
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-style: italic;
+      font-size: 1.4rem;
+      color: var(--accent);
+    }
+
+    .page-footer-nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 1.75rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--line);
+      gap: 0.75rem;
+    }
+
+    .btn {
+      background: var(--accent);
+      color: #fff;
+      border: 1px solid var(--accent);
+      border-radius: var(--radius-ctrl);
+      padding: 0.58rem 1.1rem;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-pine {
+      background: var(--pine);
+      border-color: var(--pine);
+    }
+
+    .btn-ghost {
+      background: var(--surface);
+      color: var(--ink);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-ctrl);
+      padding: 0.56rem 1rem;
+      font-size: 0.84rem;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .btn-ghost:hover {
+      border-color: var(--ink);
+    }
+
+    /* Page 2: Moments (Editorial Photo Stream) */
+    .moments-stream {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+      gap: 1.5rem;
+    }
+
+    .moment-entry {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-card);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .moment-photo {
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      object-fit: cover;
+      display: block;
+      background: var(--surface-alt);
+    }
+
+    .moment-placeholder {
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      background: var(--surface-alt);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--muted);
+      font-size: 0.85rem;
+    }
+
+    .moment-copy {
+      padding: 1.25rem 1.35rem 1.4rem;
+    }
+
+    .moment-date {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--accent);
+      margin-bottom: 0.25rem;
+    }
+
+    .moment-title {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 1.5rem;
+      font-weight: 700;
+      line-height: 1.2;
+      margin-bottom: 0.5rem;
+    }
+
+    .moment-note {
+      font-size: 0.92rem;
+      color: var(--muted);
+      white-space: pre-line;
+    }
+
+    /* Page 3: Calendar */
+    .cal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1rem;
+      gap: 0.5rem;
+    }
+
+    .cal-month-title {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 1.65rem;
+      font-weight: 700;
+      text-align: center;
+    }
+
+    .cal-weekdays,
+    .cal-days {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 0.35rem;
+      text-align: center;
+    }
+
+    .cal-weekdays {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 0.45rem;
+    }
+
+    .cal-cell {
+      aspect-ratio: 1 / 1;
+      border-radius: var(--radius-ctrl);
+      background: var(--surface-alt);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.88rem;
+    }
+
+    .cal-cell.empty {
+      background: transparent;
+    }
+
+    .cal-cell.special-mensive {
+      background: var(--accent);
+      color: #fff;
+      font-weight: 700;
+    }
+
+    .cal-cell.special-christmas {
+      background: var(--pine);
+      color: #fff;
+      font-weight: 700;
+    }
+
+    .cal-legend {
+      display: flex;
+      gap: 1.25rem;
+      margin-top: 1rem;
+      font-size: 0.82rem;
+      color: var(--muted);
+      flex-wrap: wrap;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .legend-swatch {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+    }
+
+    .event-list {
+      margin-top: 1.2rem;
+      border-top: 1px solid var(--line);
+    }
+
+    .event-item {
+      padding: 0.75rem 0;
+      border-bottom: 1px solid var(--line);
+      font-size: 0.9rem;
+    }
+
+    /* Page 4: Christmas Tree */
+    .xmas-stage {
+      background: #182b22;
+      color: #fff;
+      border-radius: var(--radius-card);
+      padding: 2rem 1.4rem;
+      text-align: center;
+    }
+
+    .xmas-sub {
+      font-size: 0.92rem;
+      color: rgba(255, 255, 255, 0.8);
+      margin-bottom: 1.25rem;
+    }
+
+    .tree-wrap {
+      max-width: 280px;
+      margin: 0 auto 1.2rem;
+    }
+
+    .ornament {
+      cursor: pointer;
+    }
+
+    .wish-bubble {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: var(--radius-ctrl);
+      padding: 0.95rem 1.15rem;
+      max-width: 480px;
+      margin: 0 auto;
+      font-size: 0.94rem;
+    }
+
+    /* Page 5: Little Vows */
+    .romance-spotlight {
+      padding: 1.35rem 0 1.5rem;
+      border-bottom: 1px solid var(--line);
+      margin-bottom: 1.35rem;
+    }
+
+    .vow-tag {
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+      margin-bottom: 0.35rem;
+    }
+
+    .romance-quote {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-style: italic;
+      font-size: 1.6rem;
+      line-height: 1.35;
+      margin-bottom: 0.9rem;
+    }
+
+    .sub-heading {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 1.45rem;
+      font-weight: 600;
+      margin-bottom: 0.7rem;
+    }
+
+    .envelope-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
+      gap: 0.65rem;
+      margin-bottom: 0.8rem;
+    }
+
+    .envelope-btn {
+      background: var(--surface-alt);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-ctrl);
+      padding: 0.85rem 0.95rem;
+      text-align: left;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .envelope-btn.active {
+      border-color: var(--accent);
+      background: var(--surface);
+    }
+
+    .env-title {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .envelope-letter-box {
+      padding: 1rem 1.15rem;
+      background: var(--surface-alt);
+      border-left: 3px solid var(--accent);
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-style: italic;
+      font-size: 1.25rem;
+      margin-bottom: 1.45rem;
+    }
+
+    .vow-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+      gap: 1rem;
+    }
+
+    .vow-card {
+      padding-top: 0.85rem;
+      border-top: 1px solid var(--line);
+    }
+
+    /* Page 6: Pastel Pac-Man */
+    .game-hud {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.85rem;
+      gap: 0.75rem;
+    }
+
+    .game-score {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .pacman-board-wrap {
+      position: relative;
+      max-width: 360px;
+      margin: 0 auto;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-ctrl);
+      overflow: hidden;
+      background: #fff8fa;
+      box-shadow: var(--elevated);
+    }
+
+    #pacmanCanvas {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    .game-overlay {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 1.2rem;
+      background: rgba(255, 253, 249, 0.9);
+    }
+
+    .game-overlay.hidden {
+      display: none;
+    }
+
+    .dpad-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.45rem;
+      margin-top: 1rem;
+    }
+
+    .dpad-row {
+      display: flex;
+      gap: 0.55rem;
+    }
+
+    .dpad-btn {
+      width: 54px;
+      height: 46px;
+      border-radius: var(--radius-ctrl);
+      border: 1px solid var(--line);
+      background: var(--surface-alt);
+      color: var(--ink);
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .game-win-msg {
+      margin-top: 0.85rem;
+      text-align: center;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--pine);
+      min-height: 1.3rem;
+    }
+
+    /* Page 7: Your Note */
+    .field {
+      margin-bottom: 1rem;
+    }
+
+    label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 0.35rem;
+    }
+
+    input[type="text"],
+    textarea {
+      width: 100%;
+      padding: 0.72rem 0.9rem;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-ctrl);
+      font-family: inherit;
+      font-size: 1rem;
+      color: var(--ink);
+      background: #fff;
+    }
+
+    textarea {
+      min-height: 145px;
+      resize: vertical;
+    }
+
+    .actions {
+      display: flex;
+      gap: 0.55rem;
+      flex-wrap: wrap;
+    }
+
+    .reply-status {
+      margin-top: 0.65rem;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--pine);
+      min-height: 1.2rem;
+    }
+
+    .saved-reply-preview {
+      margin-top: 1.25rem;
+      padding: 1rem 1.15rem;
+      background: var(--surface-alt);
+      border-radius: var(--radius-ctrl);
+      display: none;
+    }
+
+    .saved-reply-preview.show {
+      display: block;
+    }
+
+    .saved-reply-text {
+      white-space: pre-line;
+      margin-top: 0.35rem;
+    }
+
+    @media (max-width: 600px) {
+      .scrapbook-app {
+        padding: 1.5rem 0.9rem 4rem;
+      }
+
+      .surface {
+        padding: 1.4rem 1.1rem;
+      }
+
+      .keypad {
+        grid-template-columns: repeat(3, 68px);
+        gap: 0.85rem 1.1rem;
+      }
+
+      .key-btn,
+      .key-empty {
+        width: 68px;
+        height: 68px;
+      }
+
+      .cal-cell {
+        font-size: 0.8rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- LAYAR KUNCI -->
+  <section class="lock-screen" id="lockScreen">
+    <div class="ios-lock-wrap">
+      <h1 class="ios-title">30 days of us</h1>
+      <p class="ios-subtitle">Enter Passcode</p>
+
+      <div class="pin-dots" id="pinDots">
+        <span class="pin-dot"></span>
+        <span class="pin-dot"></span>
+        <span class="pin-dot"></span>
+        <span class="pin-dot"></span>
+      </div>
+
+      <div class="error-msg" id="errorMsg"></div>
+
+      <div class="keypad" id="keypad">
+        <button type="button" class="key-btn" data-digit="1"><span class="key-num">1</span><span class="key-letters"></span></button>
+        <button type="button" class="key-btn" data-digit="2"><span class="key-num">2</span><span class="key-letters">ABC</span></button>
+        <button type="button" class="key-btn" data-digit="3"><span class="key-num">3</span><span class="key-letters">DEF</span></button>
+        <button type="button" class="key-btn" data-digit="4"><span class="key-num">4</span><span class="key-letters">GHI</span></button>
+        <button type="button" class="key-btn" data-digit="5"><span class="key-num">5</span><span class="key-letters">JKL</span></button>
+        <button type="button" class="key-btn" data-digit="6"><span class="key-num">6</span><span class="key-letters">MNO</span></button>
+        <button type="button" class="key-btn" data-digit="7"><span class="key-num">7</span><span class="key-letters">PQRS</span></button>
+        <button type="button" class="key-btn" data-digit="8"><span class="key-num">8</span><span class="key-letters">TUV</span></button>
+        <button type="button" class="key-btn" data-digit="9"><span class="key-num">9</span><span class="key-letters">WXYZ</span></button>
+        <div class="key-empty"></div>
+        <button type="button" class="key-btn" data-digit="0"><span class="key-num">0</span><span class="key-letters"></span></button>
+        <div class="key-empty"></div>
+      </div>
+
+      <div class="keypad-footer">
+        <button type="button" class="footer-action" id="hintBtn">Hint</button>
+        <button type="button" class="footer-action" id="deleteDigitBtn">Delete</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ISI SCRAPBOOK -->
+  <main class="scrapbook-app" id="scrapbookApp">
+    <div class="container">
+      <header class="masthead">
+        <div>
+          <h1 class="main-heading">30 days of us</h1>
+          <p class="masthead-meta">First month &amp; Christmas</p>
+        </div>
+        <button type="button" class="btn-ghost" id="lockBtn">Lock Book</button>
+      </header>
+
+      <section class="music-bar" aria-label="Our song player">
+        <div>
+          <div class="song-title" id="songTitleView">Our Song</div>
+          <div class="song-sub" id="songSubView">Ready to play</div>
+        </div>
+        <button type="button" class="btn" id="playPauseBtn">Play</button>
+        <audio id="audioPlayer" loop preload="metadata"></audio>
+      </section>
+
+      <div class="book-viewport" id="bookViewport">
+        <div class="book-track" id="bookTrack">
+
+          <!-- PAGE 1: LOVE LETTER -->
+          <section class="book-page active-page" data-page-index="1">
+            <article class="surface">
+              <div class="page-kicker">Page 1 of 7 &bull; Love Letter</div>
+              <h2 class="section-title" id="letterHeadingView">For You</h2>
+              <p class="letter-body" id="letterBodyView"></p>
+              <div class="letter-sign" id="letterSignView">Always yours, Abel.</div>
+
+              <div class="page-footer-nav">
+                <span class="moment-date">Swipe or continue</span>
+                <button type="button" class="btn" data-go-page="2">Moments</button>
+              </div>
+            </article>
+          </section>
+
+          <!-- PAGE 2: MOMENTS -->
+          <section class="book-page" data-page-index="2">
+            <div class="moments-stream" id="scrapbookGrid"></div>
+
+            <div class="page-footer-nav">
+              <button type="button" class="btn-ghost" data-go-page="1">Love Letter</button>
+              <button type="button" class="btn" data-go-page="3">Calendar</button>
+            </div>
+          </section>
+
+          <!-- PAGE 3: CALENDAR -->
+          <section class="book-page" data-page-index="3">
+            <article class="surface">
+              <div class="page-kicker">Page 3 of 7 &bull; Calendar</div>
+              <div class="cal-header">
+                <button type="button" class="btn-ghost" id="prevMonthBtn">Prev</button>
+                <h2 class="cal-month-title" id="calMonthTitle">December 2026</h2>
+                <button type="button" class="btn-ghost" id="nextMonthBtn">Next</button>
+              </div>
+
+              <div class="cal-weekdays">
+                <div>Sun</div><div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div><div>Sat</div>
+              </div>
+              <div class="cal-days" id="calDays"></div>
+
+              <div class="cal-legend">
+                <div class="legend-item"><span class="legend-swatch" style="background:var(--accent);"></span> Mensive / Start (25th)</div>
+                <div class="legend-item"><span class="legend-swatch" style="background:var(--pine);"></span> Christmas &amp; 1st Mensive</div>
+              </div>
+
+              <div class="event-list" id="eventList"></div>
+
+              <div class="page-footer-nav">
+                <button type="button" class="btn-ghost" data-go-page="2">Moments</button>
+                <button type="button" class="btn btn-pine" data-go-page="4">Xmas Tree</button>
+              </div>
+            </article>
+          </section>
+
+          <!-- PAGE 4: CHRISTMAS TREE -->
+          <section class="book-page" data-page-index="4">
+            <div class="xmas-stage">
+              <div class="page-kicker" style="color:rgba(255,255,255,0.72);">Page 4 of 7 &bull; 1st Mensive &amp; Christmas</div>
+              <h2 class="section-title" style="color:#fff;">Our Little Christmas Tree</h2>
+              <p class="xmas-sub">Select an ornament or the star to read a note.</p>
+
+              <div class="tree-wrap">
+                <svg viewBox="0 0 260 310" width="100%" height="auto" aria-label="Christmas Tree">
+                  <polygon class="ornament" data-wish="Top Star: Celebrating our 1st mensive right on Christmas—thank you for being my favorite gift this year." points="130,10 137,29 157,29 141,41 147,60 130,48 113,60 119,41 103,29 123,29" fill="#ffd15c" />
+                  <polygon points="130,48 68,125 192,125" fill="#2d6a4f" />
+                  <polygon points="130,95 50,188 210,188" fill="#245841" />
+                  <polygon points="130,148 34,252 226,252" fill="#1d4935" />
+                  <rect x="110" y="252" width="40" height="38" rx="6" fill="#6f4532" />
+                  <circle class="ornament" data-wish="Ornament #1 (Nov 25): Where our story officially began. Best decision ever." cx="130" cy="102" r="9.5" fill="#e05a6d" />
+                  <circle class="ornament" data-wish="Ornament #2: Grateful for every late-night talk, every laugh, and every little moment with you." cx="104" cy="154" r="10" fill="#f4b942" />
+                  <circle class="ornament" data-wish="Ornament #3: 30 days down, and I still get butterflies every time we talk." cx="154" cy="158" r="10" fill="#ff8fa3" />
+                  <circle class="ornament" data-wish="Ornament #4 (Dec 25): Happy 1st Mensive & Merry Christmas! Wishing us many more seasons together." cx="92" cy="216" r="11" fill="#e05a6d" />
+                  <circle class="ornament" data-wish="Ornament #5: Here's to warm hugs, cozy December nights, and making more memories together." cx="134" cy="208" r="11" fill="#ffd15c" />
+                  <circle class="ornament" data-wish="Ornament #6: You make ordinary days feel like holidays. Love you always." cx="172" cy="218" r="11" fill="#95d5b2" />
+                </svg>
+              </div>
+
+              <div class="wish-bubble" id="wishBubble">Select any ornament on the tree to reveal a note.</div>
+            </div>
+
+            <div class="page-footer-nav">
+              <button type="button" class="btn-ghost" data-go-page="3">Calendar</button>
+              <button type="button" class="btn" data-go-page="5">Little Vows</button>
+            </div>
+          </section>
+
+          <!-- PAGE 5: LITTLE VOWS -->
+          <section class="book-page" data-page-index="5">
+            <article class="surface">
+              <div class="page-kicker">Page 5 of 7 &bull; Little Vows</div>
+
+              <div class="romance-spotlight">
+                <div class="vow-tag">Reasons My Heart Chooses You</div>
+                <div class="romance-quote" id="romanceQuoteText"></div>
+                <button type="button" class="btn-ghost" id="nextRomanceBtn">Read Another Note</button>
+              </div>
+
+              <h3 class="sub-heading">Open When</h3>
+              <div class="envelope-grid" id="envelopeGrid">
+                <button type="button" class="envelope-btn active" data-env="0"><div class="env-title">Open when you miss me</div></button>
+                <button type="button" class="envelope-btn" data-env="1"><div class="env-title">Open after a long day</div></button>
+                <button type="button" class="envelope-btn" data-env="2"><div class="env-title">Open on Dec 25 (1st Mensive)</div></button>
+              </div>
+              <div class="envelope-letter-box" id="envelopeLetterBox"></div>
+
+              <h3 class="sub-heading">Sweet Little Promises</h3>
+              <div class="vow-list" id="vowList"></div>
+
+              <div class="page-footer-nav">
+                <button type="button" class="btn-ghost" data-go-page="4">Xmas Tree</button>
+                <button type="button" class="btn" data-go-page="6">Mini Game</button>
+              </div>
+            </article>
+          </section>
+
+          <!-- PAGE 6: PASTEL PAC-MAN -->
+          <section class="book-page" data-page-index="6">
+            <article class="surface">
+              <div class="page-kicker">Page 6 of 7 &bull; Pastel Pac-Man</div>
+              <h2 class="section-title">Pastel Pac-Man</h2>
+              <p class="moment-note" style="margin-bottom: 0.95rem;">
+                Eat 10 hearts and avoid the pastel ghosts. Controls: Arrow / WASD keys or the buttons below.
+              </p>
+
+              <div class="game-hud">
+                <span class="game-score" id="pacmanScoreText">Hearts: 0 / 10</span>
+                <button type="button" class="btn-ghost" id="restartPacmanBtn">Restart</button>
+              </div>
+
+              <div class="pacman-board-wrap">
+                <canvas id="pacmanCanvas" width="360" height="360"></canvas>
+                <div class="game-overlay" id="pacmanOverlay">
+                  <p class="letter-body" id="pacmanOverlayText" style="margin-bottom: 0.9rem;">Eat all 10 hearts without touching the pastel ghosts.</p>
+                  <button type="button" class="btn" id="startPacmanBtn">Start Game</button>
+                </div>
+              </div>
+
+              <div class="dpad-wrap" aria-label="Direction controls">
+                <div class="dpad-row">
+                  <button type="button" class="dpad-btn" data-dir="up">U</button>
+                </div>
+                <div class="dpad-row">
+                  <button type="button" class="dpad-btn" data-dir="left">L</button>
+                  <button type="button" class="dpad-btn" data-dir="down">D</button>
+                  <button type="button" class="dpad-btn" data-dir="right">R</button>
+                </div>
+              </div>
+
+              <div class="game-win-msg" id="pacmanStatusMsg"></div>
+
+              <div class="page-footer-nav">
+                <button type="button" class="btn-ghost" data-go-page="5">Little Vows</button>
+                <button type="button" class="btn" data-go-page="7">Your Note</button>
+              </div>
+            </article>
+          </section>
+
+          <!-- PAGE 7: YOUR NOTE -->
+          <section class="book-page" data-page-index="7">
+            <article class="surface">
+              <div class="page-kicker">Page 7 of 7 &bull; Your Note</div>
+              <h2 class="section-title">Write Your Message Back</h2>
+              <p class="moment-note" style="margin-bottom: 1.1rem;">
+                Saved on this device so you can keep it or copy it anytime.
+              </p>
+
+              <form id="replyForm">
+                <div class="field">
+                  <label for="replySenderInput">Your Name</label>
+                  <input type="text" id="replySenderInput" placeholder="Your Name" />
+                </div>
+                <div class="field">
+                  <label for="replyMessageInput">Your Message</label>
+                  <textarea id="replyMessageInput" placeholder="Drop your message here..." required></textarea>
+                </div>
+                <div class="actions">
+                  <button type="submit" class="btn">Save My Note</button>
+                  <button type="button" class="btn-ghost" id="copyReplyBtn">Copy Message</button>
+                  <button type="button" class="btn-ghost" id="clearReplyBtn">Clear</button>
+                </div>
+                <div class="reply-status" id="replyStatus"></div>
+              </form>
+
+              <div class="saved-reply-preview" id="savedReplyPreview">
+                <div class="vow-tag" id="savedReplyAuthor">Saved Note</div>
+                <p class="saved-reply-text" id="savedReplyText"></p>
+              </div>
+
+              <div class="page-footer-nav">
+                <button type="button" class="btn-ghost" data-go-page="6">Mini Game</button>
+                <button type="button" class="btn" data-go-page="1">Back to Start</button>
+              </div>
+            </article>
+          </section>
+
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const PASSCODE = "2525";
+    const REPLY_KEY = "thirty_days_of_us_partner_reply_v1";
+
+    const defaultSong = { title: "Our Song", src: "lagu.mp3" };
+
+    const defaultLetter = {
+      heading: "For You",
+      body: "I love how I get to experience our first month together as a couple, and I can honestly say that I am happier than ever having you in my life. One month is not a lot of time, but it means the world to me. I cherish every moment we spent together and every conversation we had.",
+      sign: "Always yours, Abel."
+    };
+
+    const defaultMoments = [
+      {
+        id: "moment-1",
+        title: "Our First Month Together",
+        date: "2026-11-25",
+        note: "Have you forgotten the day when we made the choice to begin our little tale together? The day when we decided to give each other a chance despite not knowing where all this was going to take us. I sometimes wonder how the simplest of choices turned out to be the most significant event in my life. Had I been given the opportunity to relive the day once again, I would have made the same decision. You know what? at some point of time, without even understanding the significance of it, you turned out to be one of the most wonderful aspects of my life. And if there is anything that I wish for, it is for us to continue making that choice forever.",
+        photo: "foto1.jpeg"
+      },
+      {
+        id: "moment-2",
+        title: "I love you more than I ever found a way to say to you",
+        date: "2026-12-25",
+        note: "I don't think you know how much joy you bring into my life. I am so thankful that we came across each other's lives and that I can claim you as mine. Thanks for being my source of comfort, for listening to my small stories, and for making the most ordinary moments in my life extraordinary. I have no idea how important you are to me. You always find a way to lighten up even the hardest times of my life.",
+        photo: "foto2.jpe"
+      },
+      {
+        id: "moment-3",
+        title: "Thank You",
+        date: "2026-12-25",
+        note: "For all the tiny little things that you’ve done to make my heart feel loved, for all those moments that you’ve ever made me feel seen, cherished, and understood. I hope I can express my appreciation through mere words, which is such an incomplete way of doing so. Being a part of my life is something that I never ever want to be complacent about, and no matter how many times I say it, there will never be enough words to convey how much you mean to me.",
+        photo: "foto3.jpe"
+      },
+      {
+        id: "moment-4",
+        title: "You Deserve The World",
+        date: "2026-12-25",
+        note: "I hope life brings you all the beautiful things your heart has ever wished for. I hope you find success in everything you pursue, courage in every challenge, and happiness in places you never expected. I want to see you grow into the person you've always dreamed of becoming, to witness all the little victories and big milestones along the way. Even when things get difficult, I hope you never lose faith in yourself. I'll always be rooting for you, believing in your potential, and wishing nothing but the best for you. You deserve a life as beautiful as the heart you carry.",
+        photo: "foto4.jpe"
+      }
+    ];
+
+    const defaultEvents = [
+      { id: "ev-1", date: "2026-11-25", title: "Day 1 - Where Our Story Started", type: "mensive" },
+      { id: "ev-2", date: "2026-12-25", title: "1st Mensive & Merry Christmas", type: "christmas" }
+    ];
+
+    const romanceQuotes = [
+      "\"You have this quiet way of making my whole world feel softer just by being in it.\"",
+      "\"Thirty days with you, and I'm still falling in love with the smallest details of us.\"",
+      "\"Home isn't a place anymore—it's the warmth I feel whenever I am with you.\"",
+      "\"Happy 1st mensive and Christmas, love; you are my favorite comfort and my sweetest wish.\"",
+      "\"Every gentle moment we share stays in my heart a little longer than the last.\""
+    ];
+
+    const envelopeMessages = [
+      "\"No matter how busy the day gets, my heart is always right beside yours. Close your eyes for a second and remember how deeply you are loved.\"",
+      "\"You did so well today, love. Take a deep breath, let your shoulders drop, and let me be your comfort tonight.\"",
+      "\"Happy 1st Mensive and Merry Christmas, my love. Having you in my life is the greatest gift this year could ever give me.\""
+    ];
+
+    const defaultVowItems = [
+      { tag: "A Safe Place", text: "I promise to always be your calm, gentle place to rest whenever the world feels heavy." },
+      { tag: "Every Small Detail", text: "I love the quiet, ordinary moments with you more than I ever know how to put into words." },
+      { tag: "Winter & Beyond", text: "Celebrating our 1st mensive on Christmas feels like the beginning of our sweetest chapters." },
+      { tag: "Always Choosing You", text: "In every season and every mood, my heart will always find its way back to you." }
+    ];
+
+    // --- Passcode ---
+    const lockScreen = document.getElementById("lockScreen");
+    const scrapbookApp = document.getElementById("scrapbookApp");
+    const pinDotsWrap = document.getElementById("pinDots");
+    const pinDots = Array.from(pinDotsWrap.querySelectorAll(".pin-dot"));
+    const errorMsg = document.getElementById("errorMsg");
+    const deleteDigitBtn = document.getElementById("deleteDigitBtn");
+    const hintBtn = document.getElementById("hintBtn");
+    const keyButtons = Array.from(document.querySelectorAll(".key-btn[data-digit]"));
+
+    let enteredPin = "";
+    let isChecking = false;
+
+    function updatePinDots() {
+      pinDots.forEach((dot, i) => dot.classList.toggle("filled", i < enteredPin.length));
+      deleteDigitBtn.textContent = enteredPin.length > 0 ? "Delete" : "Cancel";
+    }
+
+    function handleDigitPress(digit) {
+      if (isChecking || lockScreen.style.display === "none" || enteredPin.length >= PASSCODE.length) return;
+      enteredPin += digit;
+      errorMsg.textContent = "";
+      updatePinDots();
+
+      if (enteredPin.length === PASSCODE.length) {
+        isChecking = true;
+        setTimeout(() => {
+          if (enteredPin === PASSCODE) {
+            enteredPin = "";
+            updatePinDots();
+            lockScreen.style.display = "none";
+            scrapbookApp.classList.add("unlocked");
+            isChecking = false;
+          } else {
+            pinDotsWrap.classList.remove("shake");
+            void pinDotsWrap.offsetWidth;
+            pinDotsWrap.classList.add("shake");
+            errorMsg.textContent = "Wrong passcode";
+            setTimeout(() => { enteredPin = ""; updatePinDots(); isChecking = false; }, 380);
+          }
+        }, 120);
+      }
+    }
+
+    function handleDeletePress() {
+      if (isChecking || enteredPin.length === 0) return;
+      enteredPin = enteredPin.slice(0, -1);
+      errorMsg.textContent = "";
+      updatePinDots();
+    }
+
+    keyButtons.forEach((btn) => btn.addEventListener("click", () => handleDigitPress(btn.dataset.digit)));
+    deleteDigitBtn.addEventListener("click", handleDeletePress);
+    hintBtn.addEventListener("click", () => { errorMsg.textContent = "Hint: Our special date number"; });
+
+    document.getElementById("lockBtn").addEventListener("click", () => {
+      enteredPin = "";
+      errorMsg.textContent = "";
+      updatePinDots();
+      scrapbookApp.classList.remove("unlocked");
+      lockScreen.style.display = "flex";
+    });
+
+    // --- Audio ---
+    const audioPlayer = document.getElementById("audioPlayer");
+    const songTitleView = document.getElementById("songTitleView");
+    const songSubView = document.getElementById("songSubView");
+    const playPauseBtn = document.getElementById("playPauseBtn");
+
+    songTitleView.textContent = defaultSong.title;
+    audioPlayer.src = defaultSong.src;
+    audioPlayer.addEventListener("error", () => { songSubView.textContent = "Audio file not available"; });
+
+    playPauseBtn.addEventListener("click", () => {
+      if (audioPlayer.paused) {
+        audioPlayer.play().then(() => {
+          playPauseBtn.textContent = "Pause";
+          songSubView.textContent = "Playing";
+        }).catch(() => {
+          songSubView.textContent = "Unable to play audio";
+        });
+      } else {
+        audioPlayer.pause();
+        playPauseBtn.textContent = "Play";
+        songSubView.textContent = "Paused";
+      }
+    });
+
+    // --- Navigation ---
+    const TOTAL_PAGES = 7;
+    const bookViewport = document.getElementById("bookViewport");
+    const bookTrack = document.getElementById("bookTrack");
+    let currentPage = 1;
+    let touchStartX = 0;
+    let touchStartY = 0;
+    let isSwiping = false;
+
+    function goToPage(pageNum) {
+      currentPage = Math.max(1, Math.min(TOTAL_PAGES, pageNum));
+      bookTrack.style.transition = "";
+      bookTrack.style.transform = `translateX(${-(currentPage - 1) * (100 / TOTAL_PAGES)}%)`;
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    document.querySelectorAll("[data-go-page]").forEach((b) => b.addEventListener("click", () => goToPage(Number(b.dataset.goPage))));
+
+    bookViewport.addEventListener("touchstart", (e) => {
+      if (!e.touches || e.touches.length !== 1) return;
+      const tag = e.target.tagName.toLowerCase();
+      if (["input", "textarea", "button", "label", "canvas"].includes(tag)) return;
+      touchStartX = e.touches[0].clientX;
+      touchStartY = e.touches[0].clientY;
+      isSwiping = true;
+      bookTrack.style.transition = "none";
+    }, { passive: true });
+
+    bookViewport.addEventListener("touchmove", (e) => {
+      if (!isSwiping || !e.touches || e.touches.length !== 1) return;
+      const dx = e.touches[0].clientX - touchStartX;
+      const dy = e.touches[0].clientY - touchStartY;
+      if (Math.abs(dx) > Math.abs(dy) && Math.abs(dx) > 8) {
+        const step = 100 / TOTAL_PAGES;
+        const minOffset = -(TOTAL_PAGES - 1) * step;
+        const base = -(currentPage - 1) * step;
+        const drag = (dx / (bookViewport.offsetWidth || 1)) * step;
+        bookTrack.style.transform = `translateX(${Math.max(minOffset, Math.min(3, base + drag))}%)`;
+      }
+    }, { passive: true });
+
+    bookViewport.addEventListener("touchend", (e) => {
+      if (!isSwiping) return;
+      isSwiping = false;
+      const endX = e.changedTouches && e.changedTouches[0] ? e.changedTouches[0].clientX : touchStartX;
+      const dx = endX - touchStartX;
+      bookTrack.style.transition = "transform 0.45s cubic-bezier(0.22, 1, 0.36, 1)";
+      if (dx < -55 && currentPage < TOTAL_PAGES) goToPage(currentPage + 1);
+      else if (dx > 55 && currentPage > 1) goToPage(currentPage - 1);
+      else goToPage(currentPage);
+    });
+
+    // --- Letter & Moments ---
+    document.getElementById("letterHeadingView").textContent = defaultLetter.heading;
+    document.getElementById("letterBodyView").textContent = defaultLetter.body;
+    document.getElementById("letterSignView").textContent = defaultLetter.sign;
+
+    const scrapbookGrid = document.getElementById("scrapbookGrid");
+    function formatDate(dateStr) {
+      const d = new Date(`${dateStr}T00:00:00`);
+      return Number.isNaN(d.getTime()) ? dateStr : d.toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric" });
+    }
+
+    [...defaultMoments].sort((a, b) => b.date.localeCompare(a.date)).forEach((item) => {
+      const entry = document.createElement("article");
+      entry.className = "moment-entry";
+
+      const img = document.createElement("img");
+      img.className = "moment-photo";
+      img.src = item.photo;
+      img.alt = item.title;
+      img.onerror = () => {
+        const ph = document.createElement("div");
+        ph.className = "moment-placeholder";
+        ph.textContent = "Photo unavailable";
+        img.replaceWith(ph);
+      };
+
+      const copy = document.createElement("div");
+      copy.className = "moment-copy";
+      copy.innerHTML = `<div class="moment-date">${formatDate(item.date)}</div><h3 class="moment-title">${item.title}</h3><p class="moment-note">${item.note}</p>`;
+
+      entry.append(img, copy);
+      scrapbookGrid.appendChild(entry);
+    });
+
+    // --- Calendar ---
+    let calYear = 2026;
+    let calMonth = 11;
+    const calMonthTitle = document.getElementById("calMonthTitle");
+    const calDays = document.getElementById("calDays");
+    const eventList = document.getElementById("eventList");
+
+    function renderCalendar() {
+      const monthDate = new Date(calYear, calMonth, 1);
+      calMonthTitle.textContent = monthDate.toLocaleDateString("en-US", { month: "long", year: "numeric" });
+      calDays.innerHTML = "";
+      const firstDay = monthDate.getDay();
+      const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
+
+      for (let i = 0; i < firstDay; i++) {
+        const empty = document.createElement("div");
+        empty.className = "cal-cell empty";
+        calDays.appendChild(empty);
+      }
+
+      for (let d = 1; d <= daysInMonth; d++) {
+        const iso = `${calYear}-${String(calMonth + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+        const cell = document.createElement("div");
+        cell.className = "cal-cell";
+        if (iso === "2026-12-25") cell.classList.add("special-christmas");
+        else if (iso === "2026-11-25" || d === 25) cell.classList.add("special-mensive");
+        cell.textContent = String(d);
+        calDays.appendChild(cell);
+      }
+
+      eventList.innerHTML = "";
+      defaultEvents.forEach((ev) => {
+        const row = document.createElement("div");
+        row.className = "event-item";
+        row.innerHTML = `<strong>${formatDate(ev.date)}</strong> - ${ev.title}`;
+        eventList.appendChild(row);
+      });
+    }
+
+    document.getElementById("prevMonthBtn").addEventListener("click", () => {
+      calMonth--;
+      if (calMonth < 0) { calMonth = 11; calYear--; }
+      renderCalendar();
+    });
+    document.getElementById("nextMonthBtn").addEventListener("click", () => {
+      calMonth++;
+      if (calMonth > 11) { calMonth = 0; calYear++; }
+      renderCalendar();
+    });
+    renderCalendar();
+
+    // --- Tree ---
+    const wishBubble = document.getElementById("wishBubble");
+    document.querySelectorAll(".ornament").forEach((orn) => {
+      orn.addEventListener("click", () => { wishBubble.textContent = orn.dataset.wish || ""; });
+    });
+
+    // --- Vows ---
+    const romanceQuoteText = document.getElementById("romanceQuoteText");
+    let romanceIdx = 0;
+    romanceQuoteText.textContent = romanceQuotes[0];
+    document.getElementById("nextRomanceBtn").addEventListener("click", () => {
+      romanceIdx = (romanceIdx + 1) % romanceQuotes.length;
+      romanceQuoteText.textContent = romanceQuotes[romanceIdx];
+    });
+
+    const envelopeButtons = Array.from(document.querySelectorAll(".envelope-btn"));
+    const envelopeLetterBox = document.getElementById("envelopeLetterBox");
+    envelopeLetterBox.textContent = envelopeMessages[0];
+    envelopeButtons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        envelopeButtons.forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        envelopeLetterBox.textContent = envelopeMessages[Number(btn.dataset.env)] || "";
+      });
+    });
+
+    const vowList = document.getElementById("vowList");
+    defaultVowItems.forEach((item) => {
+      const card = document.createElement("div");
+      card.className = "vow-card";
+      card.innerHTML = `<div class="vow-tag">${item.tag}</div><p class="moment-note">${item.text}</p>`;
+      vowList.appendChild(card);
+    });
+
+    // --- Pastel Pac-Man ---
+    const PAC_TILE = 30, PAC_COLS = 12, PAC_ROWS = 12, GOAL_HEARTS = 10;
+    const baseMaze = [
+      [1,1,1,1,1,1,1,1,1,1,1,1],
+      [1,0,0,0,1,0,0,1,0,0,0,1],
+      [1,0,1,0,0,0,0,0,0,1,0,1],
+      [1,0,1,1,0,1,1,0,1,1,0,1],
+      [1,0,0,0,0,0,0,0,0,0,0,1],
+      [1,0,1,0,1,0,0,1,0,1,0,1],
+      [1,0,1,0,1,0,0,1,0,1,0,1],
+      [1,0,0,0,0,0,0,0,0,0,0,1],
+      [1,0,1,1,0,1,1,0,1,1,0,1],
+      [1,0,1,0,0,0,0,0,0,1,0,1],
+      [1,0,0,0,1,0,0,1,0,0,0,1],
+      [1,1,1,1,1,1,1,1,1,1,1,1]
+    ];
+
+    const pacmanCanvas = document.getElementById("pacmanCanvas");
+    const pctx = pacmanCanvas.getContext("2d");
+    const pacmanScoreText = document.getElementById("pacmanScoreText");
+    const pacmanOverlay = document.getElementById("pacmanOverlay");
+    const pacmanOverlayText = document.getElementById("pacmanOverlayText");
+    const pacmanStatusMsg = document.getElementById("pacmanStatusMsg");
+
+    let pacState = null, pacLoopId = null, pacTick = 0;
+
+    function canMoveTo(r, c) {
+      return r >= 0 && r < PAC_ROWS && c >= 0 && c < PAC_COLS && baseMaze[r][c] === 0;
+    }
+
+    function spawnOneHeart(heartsArr, pacPos, ghostsArr) {
+      const open = [];
+      for (let r = 1; r < PAC_ROWS - 1; r++) {
+        for (let c = 1; c < PAC_COLS - 1; c++) {
+          if (baseMaze[r][c] === 0 && ![...heartsArr, pacPos, ...ghostsArr].some((p) => p.r === r && p.c === c)) {
+            open.push({ r, c });
+          }
+        }
+      }
+      if (open.length) heartsArr.push(open[Math.floor(Math.random() * open.length)]);
+    }
+
+    function initPacmanState() {
+      const pac = { r: 1, c: 1, dir: { r: 0, c: 1 }, nextDir: { r: 0, c: 1 } };
+      const ghosts = [
+        { r: 10, c: 10, color: "#bde0fe", dir: { r: 0, c: -1 } },
+        { r: 1, c: 10, color: "#cdb4db", dir: { r: 1, c: 0 } }
+      ];
+      const hearts = [];
+      for (let i = 0; i < 4; i++) spawnOneHeart(hearts, pac, ghosts);
+      return { pac, ghosts, hearts, eaten: 0, running: false };
+    }
+
+    function drawMiniHeart(ctx, cx, cy, size) {
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.fillStyle = "#ff758f";
+      ctx.beginPath();
+      ctx.moveTo(0, size * 0.35);
+      ctx.bezierCurveTo(-size * 0.65, -size * 0.25, -size * 0.35, -size * 0.95, 0, -size * 0.42);
+      ctx.bezierCurveTo(size * 0.35, -size * 0.95, size * 0.65, -size * 0.25, 0, size * 0.35);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawPastelGhost(ctx, g) {
+      const cx = g.c * PAC_TILE + PAC_TILE / 2;
+      const cy = g.r * PAC_TILE + PAC_TILE / 2;
+      const rad = PAC_TILE * 0.36;
+      ctx.save();
+      ctx.fillStyle = g.color;
+      ctx.beginPath();
+      ctx.arc(cx, cy - 1, rad, Math.PI, 0);
+      ctx.lineTo(cx + rad, cy + rad * 0.85);
+      ctx.lineTo(cx + rad * 0.35, cy + rad * 0.45);
+      ctx.lineTo(cx, cy + rad * 0.85);
+      ctx.lineTo(cx - rad * 0.35, cy + rad * 0.45);
+      ctx.lineTo(cx - rad, cy + rad * 0.85);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = "#4a3b47";
+      ctx.beginPath();
+      ctx.arc(cx - 4, cy - 2, 2.1, 0, Math.PI * 2);
+      ctx.arc(cx + 4, cy - 2, 2.1, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawPastelPacman(ctx, pac, frame) {
+      const cx = pac.c * PAC_TILE + PAC_TILE / 2;
+      const cy = pac.r * PAC_TILE + PAC_TILE / 2;
+      const rad = PAC_TILE * 0.38;
+      let angle = 0;
+      if (pac.dir.c === -1) angle = Math.PI;
+      else if (pac.dir.r === -1) angle = -Math.PI / 2;
+      else if (pac.dir.r === 1) angle = Math.PI / 2;
+      const mouthOpen = 0.14 + Math.abs(Math.sin(frame * 0.28)) * 0.22;
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(angle);
+      ctx.fillStyle = "#ffb3c6";
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.arc(0, 0, rad, mouthOpen * Math.PI, (2 - mouthOpen) * Math.PI);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function renderPacmanBoard() {
+      if (!pacState) return;
+      pctx.fillStyle = "#fff8fa";
+      pctx.fillRect(0, 0, pacmanCanvas.width, pacmanCanvas.height);
+      for (let r = 0; r < PAC_ROWS; r++) {
+        for (let c = 0; c < PAC_COLS; c++) {
+          if (baseMaze[r][c] === 1) {
+            pctx.fillStyle = "#ffd6e0";
+            pctx.fillRect(c * PAC_TILE + 2, r * PAC_TILE + 2, PAC_TILE - 4, PAC_TILE - 4);
+          }
+        }
+      }
+      pacState.hearts.forEach((h) => drawMiniHeart(pctx, h.c * PAC_TILE + PAC_TILE / 2, h.r * PAC_TILE + PAC_TILE / 2, 11));
+      pacState.ghosts.forEach((g) => drawPastelGhost(pctx, g));
+      drawPastelPacman(pctx, pacState.pac, pacTick);
+    }
+
+    function setPacmanDirection(dirName) {
+      if (!pacState || !pacState.running) return;
+      const map = { up: { r: -1, c: 0 }, down: { r: 1, c: 0 }, left: { r: 0, c: -1 }, right: { r: 0, c: 1 } };
+      if (map[dirName]) pacState.pac.nextDir = map[dirName];
+    }
+
+    function moveGhost(g, pacPos) {
+      const dirs = [{ r: -1, c: 0 }, { r: 1, c: 0 }, { r: 0, c: -1 }, { r: 0, c: 1 }].filter((d) => canMoveTo(g.r + d.r, g.c + d.c));
+      if (!dirs.length) return;
+      const nonReverse = dirs.filter((d) => !(d.r === -g.dir.r && d.c === -g.dir.c));
+      const pool = nonReverse.length ? nonReverse : dirs;
+      if (Math.random() < 0.55) {
+        pool.sort((a, b) => Math.hypot(g.r + a.r - pacPos.r, g.c + a.c - pacPos.c) - Math.hypot(g.r + b.r - pacPos.r, g.c + b.c - pacPos.c));
+        g.dir = pool[0];
+      } else {
+        g.dir = pool[Math.floor(Math.random() * pool.length)];
+      }
+      g.r += g.dir.r;
+      g.c += g.dir.c;
+    }
+
+    function stepPacmanGame() {
+      if (!pacState || !pacState.running) return;
+      pacTick++;
+      const pac = pacState.pac;
+      if (canMoveTo(pac.r + pac.nextDir.r, pac.c + pac.nextDir.c)) pac.dir = { ...pac.nextDir };
+      if (canMoveTo(pac.r + pac.dir.r, pac.c + pac.dir.c)) { pac.r += pac.dir.r; pac.c += pac.dir.c; }
+
+      const eatenIdx = pacState.hearts.findIndex((h) => h.r === pac.r && h.c === pac.c);
+      if (eatenIdx !== -1) {
+        pacState.hearts.splice(eatenIdx, 1);
+        pacState.eaten++;
+        pacmanScoreText.textContent = `Hearts: ${pacState.eaten} / ${GOAL_HEARTS}`;
+        if (pacState.eaten >= GOAL_HEARTS) {
+          pacState.running = false;
+          clearInterval(pacLoopId);
+          renderPacmanBoard();
+          pacmanStatusMsg.textContent = "All 10 pastel hearts collected. Head to Your Note.";
+          pacmanOverlayText.textContent = "All 10 hearts collected.";
+          document.getElementById("startPacmanBtn").textContent = "Play Again";
+          pacmanOverlay.classList.remove("hidden");
+          return;
+        }
+        if (pacState.hearts.length < 3) spawnOneHeart(pacState.hearts, pac, pacState.ghosts);
+      }
+
+      const hitBefore = pacState.ghosts.some((g) => g.r === pac.r && g.c === pac.c);
+      if (!hitBefore && pacTick % 2 === 0) pacState.ghosts.forEach((g) => moveGhost(g, pac));
+      const hitGhost = pacState.ghosts.some((g) => g.r === pac.r && g.c === pac.c);
+      renderPacmanBoard();
+
+      if (hitGhost) {
+        pacState.running = false;
+        clearInterval(pacLoopId);
+        pacmanStatusMsg.textContent = "A pastel ghost caught you. Try again.";
+        pacmanOverlayText.textContent = "Caught by a pastel ghost.";
+        document.getElementById("startPacmanBtn").textContent = "Play Again";
+        pacmanOverlay.classList.remove("hidden");
+      }
+    }
+
+    function startPacmanGame() {
+      if (pacLoopId) clearInterval(pacLoopId);
+      pacState = initPacmanState();
+      pacState.running = true;
+      pacTick = 0;
+      pacmanScoreText.textContent = `Hearts: 0 / ${GOAL_HEARTS}`;
+      pacmanStatusMsg.textContent = "";
+      pacmanOverlay.classList.add("hidden");
+      renderPacmanBoard();
+      pacLoopId = setInterval(stepPacmanGame, 190);
+    }
+
+    pacState = initPacmanState();
+    renderPacmanBoard();
+    document.getElementById("startPacmanBtn").addEventListener("click", startPacmanGame);
+    document.getElementById("restartPacmanBtn").addEventListener("click", startPacmanGame);
+    document.querySelectorAll(".dpad-btn[data-dir]").forEach((b) => b.addEventListener("click", () => setPacmanDirection(b.dataset.dir)));
+
+    document.addEventListener("keydown", (e) => {
+      if (lockScreen.style.display === "none" && currentPage === 6 && pacState && pacState.running) {
+        const keyMap = { ArrowUp: "up", w: "up", W: "up", ArrowDown: "down", s: "down", S: "down", ArrowLeft: "left", a: "left", A: "left", ArrowRight: "right", d: "right", D: "right" };
+        if (keyMap[e.key]) { e.preventDefault(); setPacmanDirection(keyMap[e.key]); }
+      } else if (lockScreen.style.display !== "none") {
+        if (/^[0-9]$/.test(e.key)) handleDigitPress(e.key);
+        else if (e.key === "Backspace") handleDeletePress();
+      }
+    });
+
+    // --- Your Note ---
+    const replyForm = document.getElementById("replyForm");
+    const replySenderInput = document.getElementById("replySenderInput");
+    const replyMessageInput = document.getElementById("replyMessageInput");
+    const replyStatus = document.getElementById("replyStatus");
+    const savedReplyPreview = document.getElementById("savedReplyPreview");
+
+    function renderSavedReply(data) {
+      if (!data || !data.message) { savedReplyPreview.classList.remove("show"); return; }
+      document.getElementById("savedReplyAuthor").textContent = data.sender ? `From ${data.sender}` : "Saved Note";
+      document.getElementById("savedReplyText").textContent = data.message;
+      savedReplyPreview.classList.add("show");
+    }
+
+    try {
+      const saved = JSON.parse(localStorage.getItem(REPLY_KEY) || "null");
+      if (saved && saved.message) {
+        replySenderInput.value = saved.sender || "";
+        replyMessageInput.value = saved.message || "";
+        renderSavedReply(saved);
+      }
+    } catch {}
+
+    replyForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const sender = replySenderInput.value.trim();
+      const message = replyMessageInput.value.trim();
+      if (!message) return;
+      const payload = { sender, message };
+      try { localStorage.setItem(REPLY_KEY, JSON.stringify(payload)); } catch {}
+      renderSavedReply(payload);
+      replyStatus.textContent = "Saved on this device.";
+    });
+
+    document.getElementById("copyReplyBtn").addEventListener("click", () => {
+      const message = replyMessageInput.value.trim();
+      if (!message) { replyStatus.textContent = "Write a message first before copying."; return; }
+      const sender = replySenderInput.value.trim();
+      const formatted = sender ? `${sender}: ${message}` : message;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(formatted).then(() => { replyStatus.textContent = "Message copied."; });
+      }
+    });
+
+    document.getElementById("clearReplyBtn").addEventListener("click", () => {
+      replySenderInput.value = "";
+      replyMessageInput.value = "";
+      try { localStorage.removeItem(REPLY_KEY); } catch {}
+      renderSavedReply(null);
+      replyStatus.textContent = "Cleared.";
+    });
+  </script>
+</body>
+</html>
